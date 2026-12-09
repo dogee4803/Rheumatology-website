@@ -6,10 +6,62 @@ from pydicom.uid import (
     MRImageStorage,
     generate_uid,
 )
+import numpy as np
 
 
 OUTPUT_DIR = Path("storage/test_dicom")
 
+
+def generate_pixels(index: int) -> bytes:
+    y, x = np.indices((256, 256))
+
+    pixels = np.zeros(
+        (256, 256),
+        dtype=np.float64,
+    )
+
+    outer = (
+        ((x - 128) / 100) ** 2
+        + ((y - 128) / 85) ** 2
+    ) <= 1
+
+    pixels[outer] = 800
+
+    left = (
+        ((x - 85) / 30) ** 2
+        + ((y - 128) / 55) ** 2
+    ) <= 1
+
+    right = (
+        ((x - 171) / 30) ** 2
+        + ((y - 128) / 55) ** 2
+    ) <= 1
+
+    pixels[left] = 1800
+    pixels[right] = 1800
+
+    center = (
+        (x - 128) ** 2
+        + (y - 128) ** 2
+    ) <= (15 + index) ** 2
+
+    pixels[center] = 3000
+
+    rng = np.random.default_rng(index)
+
+    noise = rng.normal(
+        loc=0,
+        scale=60,
+        size=pixels.shape,
+    )
+
+    pixels = np.clip(
+        pixels + noise,
+        0,
+        4095,
+    )
+
+    return pixels.astype("<u2").tobytes()
 
 def generate_study():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -41,6 +93,8 @@ def generate_study():
 
         dataset.PatientName = "Synthetic^Patient"
         dataset.PatientID = "TEST-001"
+        dataset.SeriesDescription = "Synthetic rendering test"
+        dataset.BurnedInAnnotation = "NO"
 
         dataset.Modality = "MR"
         dataset.SeriesNumber = 1
@@ -61,7 +115,7 @@ def generate_study():
         dataset.ImagePositionPatient = [0, 0, index * 3]
         dataset.ImageOrientationPatient = [1, 0, 0, 0, 1, 0]
 
-        dataset.PixelData = bytes(256 * 256 * 2)
+        dataset.PixelData = generate_pixels(index)
 
         dataset.save_as(
             str(path),
