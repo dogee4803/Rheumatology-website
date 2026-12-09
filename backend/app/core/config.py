@@ -1,11 +1,20 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import Optional
+
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "Rheumatology website"
-    DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/rheuma"
-    SECRET_KEY: str = "dev-secret-change-in-prod"
+    PROJECT_NAME: str = "Rheumatology MRI API"
+    PROJECT_VERSION: str = "0.1.0"
+    API_V1_PREFIX: str = "/api/v1"
+    DEBUG: bool = False
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    DATABASE_URL: str
+    SECRET_KEY: str
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
 
 settings = Settings()

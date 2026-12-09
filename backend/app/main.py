@@ -1,15 +1,32 @@
 from app.api import screening
+from app.core.config import settings
 from fastapi import FastAPI
 
 app = FastAPI(
-    title="Rheuma Screening API",
-    description="API для сайта раннего выявления ревматологических заболеваний",
-    version="0.1.0",
+    title=settings.PROJECT_NAME,
+    description=(
+        "API медицинской информационной системы "
+        "для анализа МРТ при сакроилеите"
+    ),
+    version=settings.PROJECT_VERSION,
+    debug=settings.DEBUG,
 )
 
-# Подключаем роутер скрининга
+# Legacy screening endpoints
 app.include_router(screening.router, prefix="/api")
 
-@app.get("/")
+
+@app.get("/", tags=["System"])
 def read_root():
-    return {"status": "ok", "message": "API is running"}
+    return {
+        "status": "ok",
+        "message": "API is running",
+    }
+
+
+@app.get("/health", tags=["System"])
+def health_check():
+    return {
+        "status": "ok",
+        "version": settings.PROJECT_VERSION,
+    }
