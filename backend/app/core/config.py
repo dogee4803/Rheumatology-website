@@ -1,4 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pathlib import Path
 
 
 class Settings(BaseSettings):
@@ -14,6 +15,8 @@ class Settings(BaseSettings):
     SESSION_COOKIE_NAME: str = "session_token"
     SESSION_TTL_SECONDS: int = 86400
     SESSION_COOKIE_SECURE: bool = True
+
+    STORAGE_ROOT: Path = Path("storage/studies")
 
     model_config = SettingsConfigDict(
         env_file=".env",
