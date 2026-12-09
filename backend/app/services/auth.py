@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
 from app.core.config import settings
+from app.models.enums import UserRole
 from app.core.security import (
     generate_session_token,
     hash_email,
@@ -86,6 +87,10 @@ class AuthService:
         )
 
         if user is None or not password_valid or not user.is_active:
+            raise InvalidCredentialsError
+
+        # Privileged authentication requires MFA.
+        if user.role != UserRole.patient:
             raise InvalidCredentialsError
 
         if needs_password_rehash(user.password_hash):

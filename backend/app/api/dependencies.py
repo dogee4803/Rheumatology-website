@@ -1,8 +1,10 @@
+from collections.abc import Callable
 from typing import Annotated
 
 from app.core.config import settings
 from app.core.security import hash_session_token
 from app.db.database import get_db
+from app.models.enums import UserRole
 from app.models.user import User
 from app.repositories.session import SessionRepository
 from app.services.consent import ConsentService
@@ -31,6 +33,9 @@ async def get_current_user(
     if user is None:
         raise unauthorized
 
+    if user.role != UserRole.patient:
+        raise unauthorized
+
     return user
 
 
@@ -56,4 +61,52 @@ async def require_consents(
 ConsentedUser = Annotated[
     User,
     Depends(require_consents),
+]
+
+def require_roles(
+    *allowed_roles: UserRole,
+) -> Callable[..., User]:
+    allowed = frozenset(allowed_roles)
+
+    if not allowed:
+        raise ValueError("At least one role must be specified")
+
+    def check_role(current_user: CurrentUser) -> User:
+        if current_user.role not in allowed:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Insufficient permissions",
+            )
+
+        return current_user
+
+    return check_role
+
+
+PatientUser = Annotated[
+    User,
+    Depends(require_roles(UserRole.patient)),
+]
+
+CuratorUser = Annotated[
+    User,
+    Depends(require_roles(UserRole.curator)),
+]
+
+AdminUser = Annotated[
+    User,
+    Depends(require_roles(UserRole.admin)),
+]
+
+
+async def require_consented_patient(
+    current_user: PatientUser,
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> User:
+    return await require_consents(current_user, session)
+
+
+ConsentedPatient = Annotated[
+    User,
+    Depends(require_consented_patient),
 ]
