@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Результат анализа — МРТ сакроилеит</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/pages/result.css" />
+  </head>
+  <body class="result-page">
+    <a class="skip" href="#main">Перейти к содержимому</a>
+
+    <header class="topbar">
+      <h1>Результат анализа</h1>
+      <span class="crumbs">Кабинет → Исследование → Результат</span>
+      <div class="spacer"></div>
+      <a class="btn" href="history.html">← В кабинет</a>
+    </header>
+
+    <main id="main" class="layout" aria-labelledby="resultTitle">
+      <section class="card" aria-labelledby="resultTitle">
+        <h2 id="resultTitle" class="page-title">
+          МРТ крестцово-подвздошных суставов
+        </h2>
+
+        <div class="result-head">
+          <div class="result-summary">
+            <p class="badge" id="badge" data-state="pos">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="badgeText">Загрузка результата…</span>
+            </p>
+            <div class="conf">
+              <p class="conf-line">
+                Уверенность модели: <b id="confValue">—</b>
+              </p>
+              <div class="conf-bar" aria-hidden="true">
+                <span id="confBar"></span>
+              </div>
+              <p class="limit" id="confLimit"></p>
+            </div>
+          </div>
+          <div class="meta" id="resultMeta"></div>
+        </div>
+
+        <div class="viewer" id="viewer">
+          <canvas
+            id="canvas"
+            width="720"
+            height="520"
+            role="img"
+            aria-label="МРТ-срез с разметкой. Управление: стрелки — срезы, плюс/минус — масштаб, L — слой, C — сравнение."
+          ></canvas>
+          <div class="hud" id="hudSlice">Срез — / —</div>
+          <div class="hud hud-right" id="hudZoom">Масштаб 100%</div>
+          <div class="empty-layer" id="emptyLayer" hidden>
+            Модель не отметила целевых признаков. Слой разметки пуст.
+          </div>
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="Управление просмотром">
+          <button type="button" id="btnPrev">← Срез</button>
+          <button type="button" id="btnNext">Срез →</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" id="btnZoomIn" aria-label="Увеличить">+</button>
+          <button type="button" id="btnZoomOut" aria-label="Уменьшить">
+            −
+          </button>
+          <button type="button" id="btnZoomReset">100%</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" id="btnToggleLayer" aria-pressed="true">
+            Скрыть разметку
+          </button>
+          <button type="button" id="btnCompare" aria-pressed="false">
+            Сравнить с оригиналом
+          </button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" id="btnNextFinding">Следующая находка →</button>
+        </div>
+
+        <div class="slider-row">
+          <label for="sliceRange">Срез</label>
+          <input id="sliceRange" type="range" min="1" max="1" value="1" />
+        </div>
+
+        <div class="legend" aria-label="Легенда разметки">
+          <span
+            ><i class="swatch mask" aria-hidden="true"></i> Маска/контур —
+            граница области (воспалительные изменения)</span
+          >
+          <span
+            ><i class="swatch box" aria-hidden="true"></i> Рамка —
+            приблизительная локализация (возможная костная эрозия)</span
+          >
+        </div>
+
+        <p class="note">
+          Клавиатура: ←/→ — срезы, +/− — масштаб, L — слой, C — сравнение.
+          Статус анализа озвучивается экранным диктором.
+        </p>
+
+        <div class="disclaimer" role="note">
+          <b>Это автоматический анализ снимков.</b> Результат не является
+          диагностикой или медицинской рекомендацией. Интерпретацию исследования
+          обсудите с врачом.
+        </div>
+
+        <div
+          id="liveStatus"
+          role="status"
+          aria-live="polite"
+          class="visually-hidden"
+        ></div>
+      </section>
+
+      <aside aria-label="Находки и действия">
+        <section class="card" aria-labelledby="findingsTitle">
+          <h2 id="findingsTitle">Находки</h2>
+          <ul class="findings" id="findingsList"></ul>
+          <div class="side-actions">
+            <button type="button" class="primary" id="btnExplain">
+              Запросить ИИ-пояснение
+            </button>
+            <button type="button" id="btnSaveReport">Сохранить отчёт</button>
+            <a class="btn" id="btnExportPdf" href="#" aria-disabled="true"
+              >Экспорт PDF</a
+            >
+          </div>
+        </section>
+
+        <section
+          class="card"
+          aria-labelledby="aiTitle"
+          style="margin-top: 16px"
+        >
+          <h2 id="aiTitle">ИИ-пояснение</h2>
+          <div class="ai" id="aiBox" aria-live="polite">
+            <p>
+              Пояснение ещё не запрошено. Модуль получит только разрешённые поля
+              текущего результата.
+            </p>
+          </div>
+          <p class="note">
+            Пояснение не является диагнозом. При отсутствии сведений модуль
+            отвечает: «В результате анализа этих данных нет».
+          </p>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="js/pages/result.js"></script>
+  </body>
+</html>

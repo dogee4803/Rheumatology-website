@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Вход — МРТ сакроилеит</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/pages/auth.css" />
+  </head>
+  <body class="auth-page">
+    <a class="skip" href="#main">Перейти к форме</a>
+
+    <main id="main" class="auth" aria-labelledby="authTitle">
+      <div class="auth-card">
+        <header class="auth-head">
+          <h1 id="authTitle">Вход в личный кабинет</h1>
+          <p class="auth-sub">
+            МРТ крестцово-подвздошных суставов · анализ при сакроилеите
+          </p>
+        </header>
+
+        <form id="loginForm" class="panel" novalidate>
+          <div class="field">
+            <label for="loginEmail">Электронная почта</label>
+            <input
+              id="loginEmail"
+              name="email"
+              type="email"
+              autocomplete="username"
+              inputmode="email"
+              placeholder="you@example.com"
+              required
+              aria-describedby="loginEmailErr"
+            />
+            <p class="field-err" id="loginEmailErr" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="loginPassword">Пароль</label>
+            <div class="pw-wrap">
+              <input
+                id="loginPassword"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Не менее 8 символов"
+                required
+                minlength="8"
+                aria-describedby="loginPasswordErr"
+              />
+              <button
+                type="button"
+                class="pw-toggle"
+                data-for="loginPassword"
+                aria-label="Показать пароль"
+                aria-pressed="false"
+              >
+                Показать
+              </button>
+            </div>
+            <p class="field-err" id="loginPasswordErr" role="alert" hidden></p>
+          </div>
+
+          <p class="form-err" id="loginFormErr" role="alert" hidden></p>
+
+          <button type="submit" class="primary submit" id="loginSubmit">
+            Войти
+          </button>
+        </form>
+
+        <p class="switch-link">
+          Нет аккаунта? <a href="register.html">Зарегистрироваться</a>
+        </p>
+
+        <p class="legal">
+          Продолжая, вы принимаете условия обработки данных и пользовательское
+          соглашение. Согласие на обработку персональных данных запрашивается
+          отдельно на следующем шаге.
+        </p>
+
+        <p class="status" id="liveStatus" role="status" aria-live="polite"></p>
+      </div>
+    </main>
+
+    <script type="module" src="js/pages/login.js"></script>
+  </body>
+</html>

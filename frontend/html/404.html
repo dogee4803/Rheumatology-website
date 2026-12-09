@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Страница недоступна — МРТ сакроилеит</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/pages/error.css" />
+  </head>
+  <body class="error-page">
+    <a class="skip" href="#main">Перейти к содержимому</a>
+
+    <main id="main" class="error" aria-labelledby="errTitle">
+      <div class="error-card">
+        <p class="error-code" id="errCode" aria-hidden="true">404</p>
+        <h1 id="errTitle" class="error-title">Страница не найдена</h1>
+        <p class="error-text" id="errText">
+          Возможно, адрес указан неверно или страница была перемещена.
+        </p>
+
+        <div class="error-actions">
+          <a class="btn primary" href="history.html" id="btnHome"
+            >В личный кабинет</a
+          >
+          <a class="btn" href="login.html" id="btnLogin">На страницу входа</a>
+        </div>
+
+        <p class="error-help">
+          Если вы считаете, что это ошибка, и у вас нет доступа к своему отчёту,
+          обратитесь в поддержку:
+          <a href="mailto:support@example.org">support@example.org</a>.
+        </p>
+
+        <p class="status" id="liveStatus" role="status" aria-live="polite"></p>
+      </div>
+    </main>
+
+    <script type="module" src="js/pages/error.js"></script>
+  </body>
+</html>

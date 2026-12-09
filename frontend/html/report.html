@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Отчёт — МРТ сакроилеит</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/pages/report.css" />
+  </head>
+  <body class="report-page">
+    <a class="skip" href="#main">Перейти к содержимому</a>
+
+    <header class="topbar">
+      <h1>Сохранённый отчёт</h1>
+      <span class="crumbs">Кабинет → Отчёт</span>
+      <div class="spacer"></div>
+      <a class="btn" href="history.html">← В кабинет</a>
+    </header>
+
+    <main id="main" class="report" aria-labelledby="repTitle">
+      <section class="card" aria-labelledby="repTitle">
+        <div class="head-row">
+          <div>
+            <h2 id="repTitle" class="page-title">
+              МРТ крестцово-подвздошных суставов
+            </h2>
+            <p class="sub" id="repSub">Загрузка отчёта…</p>
+          </div>
+          <div class="head-actions">
+            <a class="btn" id="btnBackResult" href="#" aria-disabled="true"
+              >К результату</a
+            >
+            <a class="btn primary" id="btnPdf" href="#" aria-disabled="true"
+              >Скачать PDF</a
+            >
+          </div>
+        </div>
+
+        <div class="state" id="stateBox" hidden>
+          <p id="stateText"></p>
+        </div>
+
+        <div class="grid" id="content" hidden>
+          <div class="summary">
+            <p class="badge" id="badge" data-state="pos">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="badgeText">—</span>
+            </p>
+            <p class="conf-line">Уверенность модели: <b id="confValue">—</b></p>
+            <div class="conf-bar" aria-hidden="true">
+              <span id="confBar"></span>
+            </div>
+            <p class="limit" id="confLimit"></p>
+          </div>
+
+          <dl class="facts">
+            <div>
+              <dt>Идентификатор исследования</dt>
+              <dd id="factAnalysis">—</dd>
+            </div>
+            <div>
+              <dt>Дата анализа</dt>
+              <dd id="factDate">—</dd>
+            </div>
+            <div>
+              <dt>Версия результата</dt>
+              <dd id="factVersion">—</dd>
+            </div>
+            <div>
+              <dt>Модель</dt>
+              <dd id="factModel">—</dd>
+            </div>
+            <div>
+              <dt>Идентификатор отчёта</dt>
+              <dd id="factReport">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <section
+          class="block"
+          id="findingsBlock"
+          hidden
+          aria-labelledby="findingsTitle"
+        >
+          <h3 id="findingsTitle">Находки и привязанные кадры</h3>
+          <ul class="findings" id="findingsList"></ul>
+          <div class="frames" id="framesBox"></div>
+        </section>
+
+        <section class="block" id="aiBlock" hidden aria-labelledby="aiTitle">
+          <h3 id="aiTitle">ИИ-пояснение (просмотрено)</h3>
+          <div class="ai" id="aiBox" aria-live="polite"></div>
+        </section>
+
+        <div class="disclaimer" role="note">
+          <b>Это автоматический анализ снимков.</b> Результат не является
+          диагностикой или медицинской рекомендацией. Интерпретацию исследования
+          обсудите с врачом.
+        </div>
+
+        <p class="form-err" id="formErr" role="alert" hidden></p>
+        <p class="status" id="liveStatus" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script type="module" src="js/pages/report.js"></script>
+  </body>
+</html>

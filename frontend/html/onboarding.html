@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Перед началом — МРТ сакроилеит</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/pages/onboarding.css" />
+  </head>
+  <body class="onboarding-page">
+    <a class="skip" href="#main">Перейти к содержимому</a>
+
+    <header class="topbar">
+      <h1>Перед началом</h1>
+      <span class="crumbs">Шаг 1 из 3 · Условия и согласия</span>
+      <div class="spacer"></div>
+      <button type="button" class="btn" id="btnLogout">Выйти</button>
+    </header>
+
+    <main id="main" class="onboarding" aria-labelledby="obTitle">
+      <section class="card" aria-labelledby="obTitle">
+        <h2 id="obTitle" class="page-title">
+          Условия обработки данных и назначение анализа
+        </h2>
+        <p class="lead">
+          Сервис анализирует МРТ крестцово-подвздошных суставов с помощью
+          обученной модели и показывает найденные признаки на исходных срезах.
+          Ниже — обязательная информация и подтверждения, которые нужны до
+          первой загрузки.
+        </p>
+
+        <div class="disclaimer" role="note">
+          <b>Это автоматический анализ снимков.</b> Результат не является
+          диагностикой или медицинской рекомендацией. Интерпретацию исследования
+          обсудите с врачом.
+        </div>
+
+        <div class="docs">
+          <article class="doc" aria-labelledby="docTerms">
+            <h3 id="docTerms">Пользовательское соглашение</h3>
+            <p>
+              Сервис предоставляется для учебного стенда. Он не предназначен для
+              клинической эксплуатации. Результаты анализа носят информационный
+              характер и не заменяют консультацию врача.
+            </p>
+            <p>
+              Полный текст:
+              <a href="terms.html" target="_blank" rel="noopener"
+                >пользовательское соглашение</a
+              >.
+            </p>
+          </article>
+
+          <article class="doc" aria-labelledby="docPrivacy">
+            <h3 id="docPrivacy">Обработка персональных данных</h3>
+            <p>
+              Для работы сервиса обрабатываются контактные данные и сведения о
+              здоровье. Сведения о здоровье относятся к специальной категории
+              персональных данных. Обработка выполняется на основании отдельного
+              согласия, которое вы даёте ниже.
+            </p>
+            <p>
+              Состав данных, цели, сроки хранения и права субъекта описаны в
+              <a href="privacy.html" target="_blank" rel="noopener"
+                >политике обработки ПДн</a
+              >. Контакты оператора указаны там же.
+            </p>
+          </article>
+
+          <article class="doc" aria-labelledby="docPurpose">
+            <h3 id="docPurpose">Назначение анализа</h3>
+            <p>
+              Анализ помогает обратить внимание на признаки воспалительных
+              изменений и возможной костной эрозии в крестцово-подвздошных
+              суставах. Он не устанавливает диагноз, не предлагает лечение и не
+              заменяет заключение врача.
+            </p>
+          </article>
+        </div>
+
+        <form id="consentForm" class="consents" novalidate>
+          <fieldset>
+            <legend>Обязательные подтверждения</legend>
+
+            <label class="check">
+              <input type="checkbox" id="cbTerms" name="terms" required />
+              <span>
+                Я принимаю
+                <a href="terms.html" target="_blank" rel="noopener"
+                  >пользовательское соглашение</a
+                >
+                и понимаю, что сервис предназначен для учебного стенда, а не для
+                клинической эксплуатации.
+              </span>
+            </label>
+
+            <label class="check">
+              <input type="checkbox" id="cbPrivacy" name="privacy" required />
+              <span>
+                Я даю отдельное согласие на обработку персональных данных,
+                включая сведения о здоровье, на условиях
+                <a href="privacy.html" target="_blank" rel="noopener"
+                  >политики обработки ПДн</a
+                >. Согласие можно отозвать.
+              </span>
+            </label>
+
+            <label class="check">
+              <input type="checkbox" id="cbPurpose" name="purpose" required />
+              <span>
+                Я подтверждаю, что понимаю назначение анализа: результат носит
+                информационный характер, не является диагностикой или
+                медицинской рекомендацией, интерпретацию обсудить с врачом.
+              </span>
+            </label>
+
+            <label class="check">
+              <input
+                type="checkbox"
+                id="cbFirstUpload"
+                name="firstUpload"
+                required
+              />
+              <span>
+                Я ознакомлен(а) с обязательным текстом о характере анализа перед
+                первой загрузкой снимков.
+              </span>
+            </label>
+          </fieldset>
+
+          <p class="form-err" id="consentErr" role="alert" hidden></p>
+
+          <div class="actions">
+            <button type="submit" class="primary" id="btnContinue" disabled>
+              Продолжить к загрузке
+            </button>
+            <p class="hint">Кнопка станет доступна после всех подтверждений.</p>
+          </div>
+        </form>
+
+        <p class="status" id="liveStatus" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script type="module" src="js/pages/onboarding.js"></script>
+  </body>
+</html>

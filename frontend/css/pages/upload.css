@@ -1,0 +1,231 @@
+.upload-page {
+  min-height: 100vh;
+}
+.upload {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.card > h2.page-title {
+  color: var(--text);
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  margin: 0 0 8px;
+}
+.lead {
+  color: var(--muted);
+  margin: 0 0 20px;
+  max-width: 70ch;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 36px 20px;
+  margin: 20px 0;
+  background: var(--surface-2);
+  border: 2px dashed var(--line-strong);
+  border-radius: 16px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.dropzone:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.dropzone:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(79, 107, 255, 0.18);
+}
+.dropzone.dragover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.dz-icon {
+  color: var(--accent);
+}
+.dz-title {
+  margin: 0;
+  font-weight: 600;
+}
+.dz-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.files {
+  margin: 20px 0;
+}
+.files-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.files-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.file-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.file-list .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.file-list .size {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.file-list .bad {
+  color: var(--err);
+  font-size: 12px;
+}
+.file-list button {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.progress {
+  margin: 20px 0;
+}
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.progress progress {
+  width: 100%;
+  height: 10px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-2);
+  appearance: none;
+}
+.progress progress::-webkit-progress-bar {
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+.progress progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  border-radius: 999px;
+}
+.progress progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.state {
+  margin: 20px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.state p {
+  margin: 0;
+}
+.state.ok {
+  background: #ecfdf3;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+.state.warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+.state.err {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+.state-reason {
+  font-size: 13px;
+  margin-top: 6px !important;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.form-err {
+  font-size: 13px;
+  color: var(--err);
+  margin: 16px 0 0;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+.actions .primary {
+  min-height: 48px;
+  padding: 0 24px;
+  font-weight: 600;
+}
+.actions .hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.status {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 12px 0 0;
+  min-height: 1em;
+}
+
+@media (max-width: 520px) {
+  .upload {
+    padding: 16px 12px 32px;
+  }
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .actions .primary {
+    width: 100%;
+  }
+}

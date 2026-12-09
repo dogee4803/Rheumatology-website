@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Личный кабинет — МРТ сакроилеит</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/pages/history.css" />
+  </head>
+  <body class="history-page">
+    <a class="skip" href="#main">Перейти к содержимому</a>
+
+    <header class="topbar">
+      <h1>Личный кабинет</h1>
+      <span class="crumbs">История исследований</span>
+      <div class="spacer"></div>
+      <a class="btn primary" href="upload.html">Загрузить исследование</a>
+      <button type="button" class="btn" id="btnLogout">Выйти</button>
+    </header>
+
+    <main id="main" class="history" aria-labelledby="histTitle">
+      <section class="card" aria-labelledby="histTitle">
+        <div class="head-row">
+          <h2 id="histTitle" class="page-title">Мои исследования</h2>
+          <p class="head-note" id="listCount"></p>
+        </div>
+
+        <div class="state" id="stateBox" hidden>
+          <p id="stateText"></p>
+        </div>
+
+        <ul
+          class="study-list"
+          id="studyList"
+          aria-label="Список исследований"
+        ></ul>
+
+        <div class="empty" id="emptyBox" hidden>
+          <p class="empty-title">Пока нет исследований</p>
+          <p class="empty-text">
+            Загрузите DICOM одного МРТ-исследования, чтобы получить результат
+            анализа.
+          </p>
+          <a class="btn primary" href="upload.html">Загрузить исследование</a>
+        </div>
+
+        <div class="more" id="moreBox" hidden>
+          <button type="button" class="btn" id="btnMore">Показать ещё</button>
+        </div>
+
+        <p class="form-err" id="formErr" role="alert" hidden></p>
+        <p class="status" id="liveStatus" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script type="module" src="js/pages/history.js"></script>
+  </body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Загрузка МРТ — МРТ сакроилеит</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/pages/upload.css" />
+  </head>
+  <body class="upload-page">
+    <a class="skip" href="#main">Перейти к содержимому</a>
+
+    <header class="topbar">
+      <h1>Загрузка исследования</h1>
+      <span class="crumbs">Шаг 2 из 3 · DICOM</span>
+      <div class="spacer"></div>
+      <a class="btn" href="history.html">В кабинет</a>
+    </header>
+
+    <main id="main" class="upload" aria-labelledby="upTitle">
+      <section class="card" aria-labelledby="upTitle">
+        <h2 id="upTitle" class="page-title">
+          Загрузите DICOM одного исследования
+        </h2>
+        <p class="lead">
+          Принимаются файлы одного МРТ-исследования крестцово-подвздошных
+          суставов. Система проверит совместимость и сообщит, достаточно ли
+          данных для анализа.
+        </p>
+
+        <div class="disclaimer" role="note">
+          <b>Это автоматический анализ снимков.</b> Результат не является
+          диагностикой или медицинской рекомендацией. Интерпретацию исследования
+          обсудите с врачом.
+        </div>
+
+        <div
+          class="dropzone"
+          id="dropzone"
+          tabindex="0"
+          role="button"
+          aria-describedby="dropHint"
+          aria-label="Выберите файлы DICOM или перетащите их сюда"
+        >
+          <svg
+            class="dz-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            width="40"
+            height="40"
+          >
+            <path
+              fill="currentColor"
+              d="M12 3l5 5h-3v6h-4V8H7l5-5zm-7 14h14v2H5v-2z"
+            />
+          </svg>
+          <p class="dz-title">
+            Перетащите файлы сюда или нажмите, чтобы выбрать
+          </p>
+          <p class="dz-hint" id="dropHint">
+            DICOM (.dcm, .dicom, .ima), до 500 МБ на файл. Только одно
+            исследование.
+          </p>
+          <input
+            type="file"
+            id="fileInput"
+            multiple
+            accept=".dcm,.dicom,.ima,application/dicom"
+            hidden
+          />
+        </div>
+
+        <div class="files" id="filesBox" hidden>
+          <div class="files-head">
+            <h3 id="filesTitle">Выбранные файлы</h3>
+            <button type="button" class="btn" id="btnClear">Очистить</button>
+          </div>
+          <ul class="file-list" id="fileList" aria-labelledby="filesTitle"></ul>
+        </div>
+
+        <div class="progress" id="progressBox" hidden>
+          <div class="progress-row">
+            <span id="progressLabel">Загрузка…</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <progress id="progressBar" max="100" value="0"></progress>
+        </div>
+
+        <div class="state" id="stateBox" hidden>
+          <p id="stateText"></p>
+          <p class="state-reason" id="stateReason" hidden></p>
+        </div>
+
+        <p class="form-err" id="formErr" role="alert" hidden></p>
+
+        <div class="actions">
+          <button type="button" class="primary" id="btnAnalyze" disabled>
+            Начать анализ
+          </button>
+          <p class="hint" id="actionHint">
+            Сначала выберите файлы исследования.
+          </p>
+        </div>
+
+        <p class="status" id="liveStatus" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script type="module" src="js/pages/upload.js"></script>
+  </body>
+</html>
