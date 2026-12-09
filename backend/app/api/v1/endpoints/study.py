@@ -1,7 +1,10 @@
 from typing import Annotated
 from uuid import UUID
 
-from app.api.dependencies import ConsentedPatient
+from app.api.dependencies import (
+    ConsentedPatient,
+    PatientUser,
+)
 from app.db.database import get_db
 from app.schemas.study import (
     DicomSeriesResponse,
@@ -16,6 +19,7 @@ from app.services.study import (
     StudyAlreadyExistsError,
     StudyService,
 )
+from app.services.study_deletion import StudyDeletionService
 from app.services.study_history import (
     DicomInstanceNotFoundError,
     StudyHistoryService,
@@ -350,5 +354,39 @@ async def get_instance_preview(
                 'inline; filename="preview.png"'
             ),
             "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+@router.delete(
+    "/{study_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+)
+async def delete_study(
+    study_id: UUID,
+    current_user: PatientUser,
+    session: Annotated[
+        AsyncSession,
+        Depends(get_db),
+    ],
+) -> Response:
+    service = StudyDeletionService(session)
+
+    try:
+        await service.delete_study(
+            user_id=current_user.id,
+            study_id=study_id,
+        )
+
+    except StudyNotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Study not found",
+        ) from None
+
+    return Response(
+        status_code=status.HTTP_204_NO_CONTENT,
+        headers={
+            "Cache-Control": "no-store",
         },
     )

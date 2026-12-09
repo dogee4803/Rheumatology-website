@@ -161,3 +161,22 @@ class DicomStorageService:
             raise StorageError(
                 "Unable to delete storage file"
             ) from None
+
+    def remove_empty_directories(
+        self,
+        storage_key: str,
+    ) -> None:
+        path = self.resolve_path(storage_key)
+        directory = path.parent
+
+        while directory != self.root:
+            try:
+                directory.rmdir()
+
+            except FileNotFoundError:
+                pass
+
+            except OSError:
+                break
+
+            directory = directory.parent

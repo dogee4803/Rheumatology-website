@@ -60,12 +60,9 @@ class ConsentRepository:
         self,
         user_id: UUID,
     ) -> list[UserConsent]:
-        statement = (
-            select(UserConsent)
-            .where(
-                UserConsent.user_id == user_id,
-                UserConsent.revoked_at.is_(None),
-            )
+        statement = select(UserConsent).where(
+            UserConsent.user_id == user_id,
+            UserConsent.revoked_at.is_(None),
         )
 
         result = await self.session.scalars(statement)

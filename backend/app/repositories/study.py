@@ -144,3 +144,29 @@ class StudyRepository:
         result = await self.session.execute(statement)
 
         return result.scalar_one_or_none()
+
+    async def get_for_deletion(
+        self,
+        study_id: UUID,
+        user_id: UUID,
+    ) -> Study | None:
+        statement = (
+            select(Study)
+            .where(
+                Study.id == study_id,
+                Study.user_id == user_id,
+            )
+            .options(
+                selectinload(Study.series)
+                .selectinload(DicomSeries.instances)
+            )
+            .with_for_update()
+        )
+
+        result = await self.session.execute(statement)
+
+        return result.scalar_one_or_none()
+
+    async def delete(self, study: Study) -> None:
+        await self.session.delete(study)
+        await self.session.flush()
