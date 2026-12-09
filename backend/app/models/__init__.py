@@ -1,9 +1,7 @@
-from app.models.content import AccessAudit, KnowledgeArticle
-from app.models.user import PatientProfile, User
+from app.models.enums import UserRole
+from app.models.user import User
 
 __all__ = [
-    "AccessAudit",
-    "KnowledgeArticle",
-    "PatientProfile",
     "User",
+    "UserRole",
 ]
