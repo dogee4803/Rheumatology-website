@@ -20,6 +20,8 @@ dependencies = [
     "pytest-asyncio",
     "psycopg2-binary>=2.9.13",
     "psycopg[binary]>=3.3.9",
+    "argon2-cffi>=25.1.0",
+    "email-validator>=2.4.0",
 ]
 
 [project.scripts]
