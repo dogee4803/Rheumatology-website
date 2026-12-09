@@ -26,3 +26,16 @@ class UserResponse(BaseModel):
     role: UserRole
     is_active: bool
     created_at: datetime
+
+
+class LoginRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        hide_input_in_errors=True,
+    )
+
+    email: EmailStr
+    password: SecretStr = Field(
+        min_length=1,
+        max_length=128,
+    )

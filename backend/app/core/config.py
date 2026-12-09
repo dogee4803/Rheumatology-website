@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     EMAIL_HASH_KEY: str
 
+    SESSION_COOKIE_NAME: str = "session_token"
+    SESSION_TTL_SECONDS: int = 86400
+    SESSION_COOKIE_SECURE: bool = True
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
