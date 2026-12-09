@@ -1,4 +1,5 @@
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel
 
@@ -28,3 +29,7 @@ class StudyAnalysisResponse(BaseModel):
     study: StudyInfo
     analysis: AnalysisResult
     disclaimer: str
+
+
+class SavedStudyAnalysisResponse(StudyAnalysisResponse):
+    study_id: UUID
