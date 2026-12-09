@@ -1,4 +1,3 @@
-from app.api import screening
 from app.core.config import settings
 from fastapi import FastAPI
 
@@ -11,9 +10,6 @@ app = FastAPI(
     version=settings.PROJECT_VERSION,
     debug=settings.DEBUG,
 )
-
-# Legacy screening endpoints
-app.include_router(screening.router, prefix="/api")
 
 
 @app.get("/", tags=["System"])
