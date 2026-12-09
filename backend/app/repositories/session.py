@@ -3,7 +3,7 @@ from uuid import UUID
 
 from app.models.session import UserSession
 from app.models.user import User
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -50,3 +50,15 @@ class SessionRepository:
         result = await self.session.execute(statement)
 
         return result.scalar_one_or_none()
+
+    async def revoke(self, token_hash: bytes) -> None:
+        statement = (
+            update(UserSession)
+            .where(
+                UserSession.token_hash == token_hash,
+                UserSession.revoked_at.is_(None),
+            )
+            .values(revoked_at=func.now())
+        )
+
+        await self.session.execute(statement)

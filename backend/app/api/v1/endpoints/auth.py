@@ -4,6 +4,7 @@ from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
+    Request,
     Response,
     status,
 )
@@ -111,3 +112,39 @@ async def get_me(
     response.headers["Cache-Control"] = "no-store"
 
     return UserResponse.model_validate(current_user)
+
+
+@router.post(
+    "/logout",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+)
+async def logout(
+    request: Request,
+    session: Annotated[AsyncSession, Depends(get_db)],
+) -> Response:
+    token = request.cookies.get(
+        settings.SESSION_COOKIE_NAME
+    )
+
+    if token and len(token) == 43:
+        service = AuthService(session)
+
+        await service.logout(token)
+        await session.commit()
+
+    response = Response(
+        status_code=status.HTTP_204_NO_CONTENT
+    )
+
+    response.delete_cookie(
+        key=settings.SESSION_COOKIE_NAME,
+        path="/",
+        httponly=True,
+        secure=settings.SESSION_COOKIE_SECURE,
+        samesite="strict",
+    )
+
+    response.headers["Cache-Control"] = "no-store"
+
+    return response

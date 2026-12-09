@@ -122,3 +122,8 @@ class AuthService:
         )
 
         return user, token
+
+    async def logout(self, token: str) -> None:
+        await self.session_repository.revoke(
+            hash_session_token(token)
+        )
