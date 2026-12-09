@@ -2,10 +2,11 @@ import hashlib
 import hmac
 import secrets
 
-from app.core.config import settings
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from email_validator import validate_email
+
+from app.core.config import settings
 
 password_hasher = PasswordHasher(
     time_cost=3,
@@ -53,6 +54,7 @@ def hash_email(email: str) -> bytes:
         digestmod=hashlib.sha256,
     ).digest()
 
+
 def generate_session_token() -> str:
     """Generate a cryptographically secure session token."""
     return secrets.token_urlsafe(32)
@@ -60,6 +62,4 @@ def generate_session_token() -> str:
 
 def hash_session_token(token: str) -> bytes:
     """Hash a session token before storing it."""
-    return hashlib.sha256(
-        token.encode("utf-8")
-    ).digest()
+    return hashlib.sha256(token.encode("utf-8")).digest()

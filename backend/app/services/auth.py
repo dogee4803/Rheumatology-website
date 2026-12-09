@@ -1,4 +1,8 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.concurrency import run_in_threadpool
 
 from app.core.config import settings
 from app.core.security import (
@@ -12,9 +16,6 @@ from app.core.security import (
 from app.models.user import User
 from app.repositories.session import SessionRepository
 from app.repositories.user import UserRepository
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.concurrency import run_in_threadpool
 
 
 class UserAlreadyExistsError(Exception):
@@ -25,9 +26,7 @@ class InvalidCredentialsError(Exception):
     """Raised when authentication fails."""
 
 
-DUMMY_PASSWORD_HASH = hash_password(
-    generate_session_token()
-)
+DUMMY_PASSWORD_HASH = hash_password(generate_session_token())
 
 
 class AuthService:
@@ -43,9 +42,7 @@ class AuthService:
     ) -> User:
         email_hash = hash_email(email)
 
-        existing_user = await self.repository.get_by_email_hash(
-            email_hash
-        )
+        existing_user = await self.repository.get_by_email_hash(email_hash)
 
         if existing_user is not None:
             raise UserAlreadyExistsError
@@ -62,9 +59,7 @@ class AuthService:
                     password_hash=password_hash,
                 )
         except IntegrityError:
-            existing_user = await self.repository.get_by_email_hash(
-                email_hash
-            )
+            existing_user = await self.repository.get_by_email_hash(email_hash)
 
             if existing_user is not None:
                 raise UserAlreadyExistsError from None
@@ -80,15 +75,9 @@ class AuthService:
     ) -> tuple[User, str]:
         email_hash = hash_email(email)
 
-        user = await self.repository.get_by_email_hash(
-            email_hash
-        )
+        user = await self.repository.get_by_email_hash(email_hash)
 
-        stored_hash = (
-            user.password_hash
-            if user is not None
-            else DUMMY_PASSWORD_HASH
-        )
+        stored_hash = user.password_hash if user is not None else DUMMY_PASSWORD_HASH
 
         password_valid = await run_in_threadpool(
             verify_password,
@@ -96,11 +85,7 @@ class AuthService:
             stored_hash,
         )
 
-        if (
-            user is None
-            or not password_valid
-            or not user.is_active
-        ):
+        if user is None or not password_valid or not user.is_active:
             raise InvalidCredentialsError
 
         if needs_password_rehash(user.password_hash):
@@ -111,7 +96,7 @@ class AuthService:
 
         token = generate_session_token()
 
-        expires_at = datetime.now(timezone.utc) + timedelta(
+        expires_at = datetime.now(UTC) + timedelta(
             seconds=settings.SESSION_TTL_SECONDS
         )
 
@@ -124,6 +109,4 @@ class AuthService:
         return user, token
 
     async def logout(self, token: str) -> None:
-        await self.session_repository.revoke(
-            hash_session_token(token)
-        )
+        await self.session_repository.revoke(hash_session_token(token))

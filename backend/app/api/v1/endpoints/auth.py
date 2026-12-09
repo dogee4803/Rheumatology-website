@@ -24,7 +24,6 @@ from app.services.auth import (
     UserAlreadyExistsError,
 )
 
-
 router = APIRouter(
     prefix="/auth",
     tags=["Authentication"],
@@ -123,9 +122,7 @@ async def logout(
     request: Request,
     session: Annotated[AsyncSession, Depends(get_db)],
 ) -> Response:
-    token = request.cookies.get(
-        settings.SESSION_COOKIE_NAME
-    )
+    token = request.cookies.get(settings.SESSION_COOKIE_NAME)
 
     if token and len(token) == 43:
         service = AuthService(session)
@@ -133,9 +130,7 @@ async def logout(
         await service.logout(token)
         await session.commit()
 
-    response = Response(
-        status_code=status.HTTP_204_NO_CONTENT
-    )
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
 
     response.delete_cookie(
         key=settings.SESSION_COOKIE_NAME,

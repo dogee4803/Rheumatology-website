@@ -1,10 +1,11 @@
 from datetime import datetime
 from uuid import UUID
 
-from app.models.session import UserSession
-from app.models.user import User
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.session import UserSession
+from app.models.user import User
 
 
 class SessionRepository:
