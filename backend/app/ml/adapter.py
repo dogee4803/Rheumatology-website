@@ -21,4 +21,3 @@ class UnconfiguredAdapter(ModelAdapter):
         return UnavailableResult(
             error_code="model_not_configured",
         )
-

@@ -156,4 +156,3 @@ def restore_bone_labels(
         raise RuntimeError("Unexpected restored shape")
 
     return result
-

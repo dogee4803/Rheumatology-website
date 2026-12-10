@@ -122,5 +122,3 @@ def test_duplicate_assessed_features_rejected():
 
     with pytest.raises(ValidationError):
         adapter.validate_python(data)
-
-

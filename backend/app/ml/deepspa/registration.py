@@ -208,4 +208,3 @@ def register_vibe_to_pdfs(
             registration.GetOptimizerStopConditionDescription()
         ),
     )
-

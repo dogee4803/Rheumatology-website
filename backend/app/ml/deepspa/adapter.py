@@ -283,4 +283,3 @@ class DeepSpAAdapter:
             dice_after=registration.dice_after,
             timings_ms=timings,
         )
-
