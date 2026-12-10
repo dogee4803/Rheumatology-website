@@ -1,6 +1,11 @@
 
 from app.ml.errors import UnsupportedInputError
 from app.ml.inputs import FrameInput, StudyInput
+from app.ml.limits import (
+    NATIVE_TRANSFER_SYNTAXES,
+    check_frame_budget,
+    check_upload_budget,
+)
 from app.services.dicom import (
     DicomService,
     DicomValidationError,
@@ -14,13 +19,11 @@ class DicomLoader:
         self.dicom_service = DicomService()
 
     def load(self, files: list[bytes]) -> StudyInput:
-        if not files:
-            raise UnsupportedInputError(
-                "No DICOM files provided"
-            )
+        check_upload_budget(files)
 
         frames = []
         series_dimensions = {}
+        total_pixels = 0
 
         for content in files:
             try:
@@ -31,6 +34,25 @@ class DicomLoader:
                     raise ValueError(
                         "Expected grayscale image"
                     )
+
+                # Bound declared decoded dimensions before accessing pixel_array.
+                rows, columns = int(dataset.Rows), int(dataset.Columns)
+                total_pixels = check_frame_budget(rows, columns, total_pixels)
+
+                syntax = str(dataset.file_meta.TransferSyntaxUID)
+                if syntax not in NATIVE_TRANSFER_SYNTAXES:
+                    raise UnsupportedInputError(
+                        "Unsupported transfer syntax for experimental ML"
+                    )
+
+                bits = int(dataset.BitsAllocated)
+                if bits not in (8, 16, 32):
+                    raise UnsupportedInputError("Unsupported pixel bit depth")
+
+                expected_bytes = rows * columns * (bits // 8)
+                # Native PixelData is padded to even length.
+                if len(dataset.PixelData) != expected_bytes + expected_bytes % 2:
+                    raise UnsupportedInputError("Pixel data length mismatch")
 
                 pixels = dataset.pixel_array
 

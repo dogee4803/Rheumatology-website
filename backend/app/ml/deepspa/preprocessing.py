@@ -15,6 +15,7 @@ from monai.transforms import (
 
 from app.ml.geometry import SeriesVolume
 from app.ml.errors import UnsupportedInputError
+from app.ml.limits import check_resampling_budget, check_volume_shape
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +46,8 @@ class DeepSpAPreprocessor:
         self.transforms = Compose([
             Spacing(
                 pixdim=(1.5, 1.5, 1.5),
+                diagonal=False,
+                scale_extent=False,
                 mode="bilinear",
                 align_corners=True,
             ),
@@ -61,7 +64,14 @@ class DeepSpAPreprocessor:
         volume: SeriesVolume,
     ) -> PreparedVolume:
 
+        # Check the future grid before copying pixels or calling MONAI.
+        check_volume_shape(volume.shape)
         # Convert array order: ZYX -> XYZ
+        permutation = np.eye(4)[:, [2, 1, 0, 3]]
+        lps_to_ras = np.diag([-1.0, -1.0, 1.0, 1.0])
+        affine_ras = lps_to_ras @ volume.affine @ permutation
+        check_resampling_budget(volume.shape[::-1], affine_ras, 1.5)
+
         pixels = np.ascontiguousarray(
             volume.pixels.transpose(2, 1, 0),
             dtype=np.float32,
@@ -77,24 +87,6 @@ class DeepSpAPreprocessor:
                 "Constant intensity volume"
             )
 
-        # Reorder affine axes.
-        permutation = np.eye(4)[
-            :, [2, 1, 0, 3]
-        ]
-
-        affine_lps = (
-            volume.affine @ permutation
-        )
-
-        # Convert LPS coordinates to RAS.
-        lps_to_ras = np.diag([
-            -1.0, -1.0, 1.0, 1.0
-        ])
-
-        affine_ras = (
-            lps_to_ras @ affine_lps
-        )
-
         # Add channel dimension and geometry.
         tensor = MetaTensor(
             torch.from_numpy(pixels).unsqueeze(0),
@@ -105,6 +97,7 @@ class DeepSpAPreprocessor:
         with torch.inference_mode():
             prepared = self.transforms(tensor)
 
+        check_volume_shape(prepared.shape[1:])
         result = (
             prepared[0]
             .cpu()

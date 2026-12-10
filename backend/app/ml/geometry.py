@@ -5,6 +5,7 @@ import numpy as np
 
 from app.ml.errors import UnsupportedInputError
 from app.ml.inputs import FrameInput, StudyInput
+from app.ml.limits import check_volume_shape
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +63,7 @@ def build_series_volume(
         )
 
     reference = frames[0]
+    check_volume_shape((len(frames), *reference.pixels.shape))
 
     orientation = np.asarray(
         reference.orientation,

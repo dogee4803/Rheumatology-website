@@ -8,6 +8,7 @@ from monai.inferers import SlidingWindowInferer
 from monai.networks.nets import UNet
 
 from app.ml.deepspa.weights import verify_weights
+from app.ml.limits import check_volume_shape
 
 
 class UNetEngine:
@@ -88,8 +89,11 @@ class UNetEngine:
         if volume.ndim != 3:
             raise ValueError("Expected a 3D volume")
 
-        if volume.size == 0:
-            raise ValueError("Empty input volume")
+        # SlidingWindowInferer pads small inputs to the ROI dimensions.
+        check_volume_shape(volume.shape)
+        check_volume_shape(tuple(max(n, r) for n, r in zip(
+            volume.shape, self.roi_size, strict=True,
+        )))
 
         if not np.isfinite(volume).all():
             raise ValueError("Non-finite input values")

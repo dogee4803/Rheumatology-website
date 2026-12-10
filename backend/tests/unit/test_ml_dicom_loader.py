@@ -127,4 +127,48 @@ def test_dicom_to_pipeline(dicom_files):
 
     assert result.status == "unavailable"
     assert result.error_code == "model_not_configured"
-    
+
+
+def test_oversized_frame_rejected_before_decode(dicom_files, monkeypatch):
+    from app.ml.limits import MAX_FRAME_AXIS
+
+    dataset = pydicom.dcmread(BytesIO(dicom_files[0]))
+    dataset.Rows = MAX_FRAME_AXIS + 1
+    content = serialize(dataset)
+
+    def forbidden_decode(self):
+        pytest.fail("Oversized frame reached pixel decoder")
+
+    monkeypatch.setattr(pydicom.dataset.Dataset, "pixel_array", property(forbidden_decode))
+    with pytest.raises(UnsupportedInputError):
+        DicomLoader().load([content])
+
+
+def test_cumulative_pixel_limit_before_decode(dicom_files, monkeypatch):
+    from app.ml import limits
+
+    monkeypatch.setattr(limits, "MAX_STUDY_PIXELS", 256 * 256)
+    original = pydicom.dataset.Dataset.pixel_array.fget
+    calls = []
+
+    def count_decode(self):
+        calls.append(True)
+        return original(self)
+
+    monkeypatch.setattr(pydicom.dataset.Dataset, "pixel_array", property(count_decode))
+    with pytest.raises(UnsupportedInputError):
+        DicomLoader().load(dicom_files[:2])
+    assert len(calls) == 1
+
+
+def test_pixel_data_length_mismatch_before_decode(dicom_files, monkeypatch):
+    dataset = pydicom.dcmread(BytesIO(dicom_files[0]))
+    dataset.PixelData = b"\x00\x00"
+    content = serialize(dataset)
+
+    def forbidden_decode(self):
+        pytest.fail("Inconsistent PixelData reached pixel decoder")
+
+    monkeypatch.setattr(pydicom.dataset.Dataset, "pixel_array", property(forbidden_decode))
+    with pytest.raises(UnsupportedInputError):
+        DicomLoader().load([content])

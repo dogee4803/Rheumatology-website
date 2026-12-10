@@ -10,6 +10,7 @@ from scipy.ndimage import (
 )
 
 from app.ml.errors import IndeterminateResultError
+from app.ml.limits import checked_roi_size, check_volume_shape
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +51,7 @@ def extract_joint_roi(
     aligned_vibe_labels: sitk.Image,
 ) -> JointROI:
 
+    check_volume_shape(pdfs_image.GetSize())
     check_geometry(
         pdfs_image,
         pdfs_labels,
@@ -139,16 +141,7 @@ def extract_joint_roi(
 
     spacing = (1.0, 1.0, 1.0)
 
-    size = tuple(
-        int(np.ceil(length))
-        for length in
-        stats.GetOrientedBoundingBoxSize(1)
-    )
-
-    if any(value <= 0 for value in size):
-        raise IndeterminateResultError(
-            "Invalid ROI dimensions"
-        )
+    size = checked_roi_size(stats.GetOrientedBoundingBoxSize(1))
 
     direction = np.asarray(
         stats.GetOrientedBoundingBoxDirection(1)

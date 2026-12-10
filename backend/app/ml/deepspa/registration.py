@@ -5,6 +5,7 @@ import numpy as np
 import SimpleITK as sitk
 
 from app.ml.errors import IndeterminateResultError
+from app.ml.limits import check_volume_shape
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,6 +22,7 @@ def binary_mask(
     labels: tuple[int, ...],
 ) -> sitk.Image:
 
+    check_volume_shape(image.GetSize())
     pixels = sitk.GetArrayFromImage(image)
 
     mask = np.isin(

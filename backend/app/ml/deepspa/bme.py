@@ -13,6 +13,7 @@ from monai.transforms import (
 )
 
 from app.ml.errors import IndeterminateResultError
+from app.ml.limits import check_volume_shape
 from app.ml.deepspa.engine import BMEEngine
 from app.ml.deepspa.roi import JointROI, check_geometry
 
@@ -48,6 +49,7 @@ class BMESegmenter:
         roi: JointROI,
     ) -> np.ndarray:
 
+        check_volume_shape(roi.image.GetSize())
         # ROI is already resampled to 1 mm.
         if not np.allclose(
             roi.image.GetSpacing(),
@@ -103,6 +105,7 @@ class BMESegmenter:
         original_image: sitk.Image,
     ) -> BMEResult:
 
+        check_volume_shape(original_image.GetSize())
         prepared = self.prepare(roi)
 
         bone_mask = sitk.GetArrayFromImage(
