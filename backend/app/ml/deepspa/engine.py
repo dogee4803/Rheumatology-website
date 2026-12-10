@@ -1,5 +1,4 @@
 
-from hashlib import file_digest
 from pathlib import Path
 
 import numpy as np
@@ -7,6 +6,8 @@ import torch
 
 from monai.inferers import SlidingWindowInferer
 from monai.networks.nets import UNet
+
+from app.ml.deepspa.weights import verify_weights
 
 
 class UNetEngine:
@@ -16,6 +17,7 @@ class UNetEngine:
         self,
         weights_path: str | Path,
         out_channels: int,
+        model_key: str,
         roi_size: tuple[int, int, int],
         device: str = "cpu",
     ):
@@ -38,13 +40,6 @@ class UNetEngine:
             if not torch.cuda.is_available():
                 raise RuntimeError("CUDA is unavailable")
 
-        # Artifact identification
-        with self.weights_path.open("rb") as file:
-            self.sha256 = file_digest(
-                file,
-                "sha256",
-            ).hexdigest()
-
         # Original DeepSpA architecture
         self.model = UNet(
             spatial_dims=3,
@@ -55,11 +50,14 @@ class UNetEngine:
             num_res_units=3,
         )
 
-        checkpoint = torch.load(
-            self.weights_path,
-            map_location="cpu",
-            weights_only=True,
-        )
+        # Verify the exact checkpoint before deserializing it.
+        with self.weights_path.open("rb") as file:
+            self.sha256 = verify_weights(file, model_key)
+            checkpoint = torch.load(
+                file,
+                map_location="cpu",
+                weights_only=True,
+            )
 
         self.model.load_state_dict(
             checkpoint["network"],
@@ -155,6 +153,7 @@ class BMEEngine(UNetEngine):
         super().__init__(
             weights_path=weights_path,
             out_channels=2,
+            model_key="bme",
             roi_size=(64, 64, 64),
             device=device,
         )
@@ -216,6 +215,7 @@ class PDFSEngine(BoneEngine):
         super().__init__(
             weights_path=weights_path,
             out_channels=2,
+            model_key="pdfs",
             roi_size=(96, 96, 96),
             device=device,
         )
@@ -232,6 +232,7 @@ class VIBEEngine(BoneEngine):
         super().__init__(
             weights_path=weights_path,
             out_channels=7,
+            model_key="vibe",
             roi_size=(96, 96, 96),
             device=device,
         )
