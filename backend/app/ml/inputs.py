@@ -1,0 +1,124 @@
+
+from dataclasses import dataclass
+
+import numpy as np
+
+
+@dataclass(frozen=True, slots=True)
+class FrameInput:
+    study_uid: str
+    series_uid: str
+    sop_instance_uid: str
+
+    pixels: np.ndarray
+
+    position: tuple[float, float, float]
+
+    orientation: tuple[
+        float, float, float,
+        float, float, float,
+    ]
+
+    pixel_spacing: tuple[float, float]
+
+    def __post_init__(self):
+        if not all((
+            self.study_uid,
+            self.series_uid,
+            self.sop_instance_uid,
+        )):
+            raise ValueError("Missing DICOM identifiers")
+
+        if self.pixels.ndim != 2:
+            raise ValueError("Expected a 2D pixel array")
+
+        if self.pixels.size == 0:
+            raise ValueError("Empty pixel array")
+
+        if self.pixels.dtype.kind not in "iuf":
+            raise ValueError("Invalid pixel data type")
+
+        if not np.isfinite(self.pixels).all():
+            raise ValueError("Non-finite pixel values")
+
+        if len(self.position) != 3:
+            raise ValueError("Invalid image position")
+
+        if len(self.orientation) != 6:
+            raise ValueError("Invalid image orientation")
+
+        if len(self.pixel_spacing) != 2:
+            raise ValueError("Invalid pixel spacing")
+
+        if not np.isfinite(self.position).all():
+            raise ValueError("Non-finite image position")
+
+        if not np.isfinite(self.orientation).all():
+            raise ValueError("Non-finite image orientation")
+
+        if not np.isfinite(self.pixel_spacing).all():
+            raise ValueError("Non-finite pixel spacing")
+
+        if any(value <= 0 for value in self.pixel_spacing):
+            raise ValueError("Pixel spacing must be positive")
+
+        row = np.asarray(self.orientation[:3])
+        column = np.asarray(self.orientation[3:])
+
+        if not np.isclose(np.linalg.norm(row), 1.0, atol=1e-4):
+            raise ValueError("Invalid row direction")
+
+        if not np.isclose(np.linalg.norm(column), 1.0, atol=1e-4):
+            raise ValueError("Invalid column direction")
+
+        if not np.isclose(np.dot(row, column), 0.0, atol=1e-4):
+            raise ValueError("Image directions must be orthogonal")
+
+    @property
+    def rows(self) -> int:
+        return self.pixels.shape[0]
+
+    @property
+    def columns(self) -> int:
+        return self.pixels.shape[1]
+
+
+@dataclass(frozen=True, slots=True)
+class StudyInput:
+    frames: tuple[FrameInput, ...]
+
+    def __post_init__(self):
+        if not self.frames:
+            raise ValueError("Study contains no frames")
+
+        study_uids = {
+            frame.study_uid
+            for frame in self.frames
+        }
+
+        if len(study_uids) != 1:
+            raise ValueError("Frames belong to different studies")
+
+        instance_uids = {
+            frame.sop_instance_uid
+            for frame in self.frames
+        }
+
+        if len(instance_uids) != len(self.frames):
+            raise ValueError("Duplicate frames")
+
+    @property
+    def study_uid(self) -> str:
+        return self.frames[0].study_uid
+
+    @property
+    def series_count(self) -> int:
+        return len({
+            frame.series_uid
+            for frame in self.frames
+        })
+
+    @property
+    def frame_count(self) -> int:
+        return len(self.frames)
+
