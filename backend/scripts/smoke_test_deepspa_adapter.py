@@ -102,6 +102,7 @@ def make_study():
                 ),
                 pixel_spacing=(1.5, 1.5),
                 sequence=sequence,
+                frame_of_reference_uid="1.2.3.100",
             )
 
             frames.append(frame)

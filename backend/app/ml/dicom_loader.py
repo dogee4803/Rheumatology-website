@@ -1,4 +1,6 @@
 
+from pydicom.uid import MRImageStorage, UID
+
 from app.ml.errors import UnsupportedInputError
 from app.ml.inputs import FrameInput, StudyInput
 from app.ml.limits import (
@@ -10,6 +12,42 @@ from app.services.dicom import (
     DicomService,
     DicomValidationError,
 )
+
+
+def _check_supported_metadata(dataset) -> str:
+    """Reject unverified intensity encodings instead of silently ignoring them."""
+    if str(dataset.SOPClassUID) != str(MRImageStorage):
+        raise UnsupportedInputError("Only classic MR image storage is supported")
+    if dataset.PhotometricInterpretation != "MONOCHROME2":
+        raise UnsupportedInputError("Unsupported photometric interpretation")
+
+    for name in (
+        "ModalityLUTSequence",
+        "RealWorldValueMappingSequence",
+        "PixelValueTransformationSequence",
+        "SharedFunctionalGroupsSequence",
+        "PerFrameFunctionalGroupsSequence",
+    ):
+        if name in dataset:
+            raise UnsupportedInputError("Unverified intensity or frame transformation")
+
+    has_slope = "RescaleSlope" in dataset
+    has_intercept = "RescaleIntercept" in dataset
+    if has_slope != has_intercept or (
+        has_slope and (
+            float(dataset.RescaleSlope) != 1.0
+            or float(dataset.RescaleIntercept) != 0.0
+        )
+    ):
+        raise UnsupportedInputError("Unverified intensity rescaling")
+
+    for name in (
+        "StudyInstanceUID", "SeriesInstanceUID", "SOPInstanceUID", "FrameOfReferenceUID"
+    ):
+        uid = UID(str(getattr(dataset, name)))
+        if not uid.is_valid:
+            raise UnsupportedInputError("Invalid DICOM identifier")
+    return str(dataset.FrameOfReferenceUID)
 
 
 class DicomLoader:
@@ -49,6 +87,16 @@ class DicomLoader:
                 if bits not in (8, 16, 32):
                     raise UnsupportedInputError("Unsupported pixel bit depth")
 
+                stored_bits = int(dataset.BitsStored)
+                if (
+                    not 1 <= stored_bits <= bits
+                    or int(dataset.HighBit) != stored_bits - 1
+                    or int(dataset.PixelRepresentation) not in (0, 1)
+                ):
+                    raise UnsupportedInputError("Invalid pixel representation")
+
+                reference_uid = _check_supported_metadata(dataset)
+
                 expected_bytes = rows * columns * (bits // 8)
                 # Native PixelData is padded to even length.
                 if len(dataset.PixelData) != expected_bytes + expected_bytes % 2:
@@ -62,6 +110,7 @@ class DicomLoader:
                     sop_instance_uid=str(dataset.SOPInstanceUID),
 
                     pixels=pixels,
+                    frame_of_reference_uid=reference_uid,
 
                     position=tuple(
                         float(value)

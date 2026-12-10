@@ -86,10 +86,15 @@ class DeepSpAAdapter:
                 "Expected exactly one VIBE series"
             )
 
-        return (
-            next(iter(pdfs_series)),
-            next(iter(vibe_series)),
-        )
+        pdfs_uid = next(iter(pdfs_series))
+        vibe_uid = next(iter(vibe_series))
+        try:
+            study.require_shared_frame_of_reference(pdfs_uid, vibe_uid)
+        except ValueError:
+            raise UnsupportedInputError(
+                "PDFS and VIBE must share a known frame of reference"
+            ) from None
+        return pdfs_uid, vibe_uid
 
     @staticmethod
     def _labels_to_image(

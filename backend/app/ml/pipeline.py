@@ -1,4 +1,6 @@
 
+import logging
+
 from pydantic import TypeAdapter, ValidationError
 
 from app.ml.adapter import ModelAdapter
@@ -14,6 +16,16 @@ from app.ml.errors import (
 from app.ml.inputs import StudyInput
 
 
+logger = logging.getLogger(__name__)
+
+
+def _log_unavailable(result: UnavailableResult) -> UnavailableResult:
+    # Never include exception text, traceback, model payload or DICOM metadata.
+    if result.error_code != "model_not_configured":
+        logger.warning("ML analysis unavailable: %s", result.error_code)
+    return result
+
+
 class MLPipeline:
     def __init__(self, adapter: ModelAdapter):
         self.adapter = adapter
@@ -26,19 +38,19 @@ class MLPipeline:
             raw_result = self.adapter.analyze(study)
 
         except UnsupportedInputError:
-            return UnavailableResult(
+            return _log_unavailable(UnavailableResult(
                 error_code="unsupported_input"
-            )
+            ))
 
         except IndeterminateResultError:
-            return UnavailableResult(
+            return _log_unavailable(UnavailableResult(
                 error_code="indeterminate_result"
-            )
+            ))
 
         except Exception:
-            return UnavailableResult(
+            return _log_unavailable(UnavailableResult(
                 error_code="inference_failed"
-            )
+            ))
 
         # 2. Проверка структуры результата
         try:
@@ -53,16 +65,19 @@ class MLPipeline:
             )
 
         except (ValidationError, ValueError, TypeError):
-            return UnavailableResult(
+            return _log_unavailable(UnavailableResult(
                 error_code="invalid_output"
-            )
+            ))
 
         # 3. Проверка привязки к исходным срезам
         if isinstance(result, CompletedResult):
             if not self._validate_geometry(study, result):
-                return UnavailableResult(
+                return _log_unavailable(UnavailableResult(
                     error_code="invalid_output"
-                )
+                ))
+
+        if isinstance(result, UnavailableResult):
+            return _log_unavailable(result)
 
         return result
 

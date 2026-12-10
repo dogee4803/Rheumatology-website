@@ -26,8 +26,12 @@ class FrameInput:
 
     pixel_spacing: tuple[float, float]
     sequence: MRSequence | None = None
+    frame_of_reference_uid: str | None = None
 
     def __post_init__(self):
+        if self.frame_of_reference_uid is not None and not self.frame_of_reference_uid.strip():
+            raise ValueError("Empty frame of reference UID")
+
         if self.sequence not in (None, "pdfs", "vibe"):
             raise ValueError("Unsupported MRI sequence")
         if not all((
@@ -117,8 +121,15 @@ class StudyInput:
 
         # Проверка последовательностей внутри серии
         series_sequences = {}
+        series_references = {}
 
         for frame in self.frames:
+            reference = series_references.setdefault(
+                frame.series_uid, frame.frame_of_reference_uid
+            )
+            if reference != frame.frame_of_reference_uid:
+                raise ValueError("Inconsistent frame of reference within series")
+
             previous = series_sequences.setdefault(
                 frame.series_uid,
                 frame.sequence,
@@ -143,6 +154,17 @@ class StudyInput:
     @property
     def frame_count(self) -> int:
         return len(self.frames)
+
+    def require_shared_frame_of_reference(self, *series_uids: str) -> str:
+        """Conservative policy for the experimental registration pipeline."""
+        requested = set(series_uids)
+        selected = [frame for frame in self.frames if frame.series_uid in requested]
+        if not requested or {frame.series_uid for frame in selected} != requested:
+            raise ValueError("Missing series for spatial comparison")
+        references = {frame.frame_of_reference_uid for frame in selected}
+        if len(references) != 1 or None in references:
+            raise ValueError("Expected a shared frame of reference")
+        return next(iter(references))
 
     def with_sequences(
         self,

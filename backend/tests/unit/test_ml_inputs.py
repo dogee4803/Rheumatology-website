@@ -173,3 +173,35 @@ def test_inconsistent_series_sequence():
 
     with pytest.raises(ValueError):
         StudyInput(frames=(first, second))
+
+def test_inconsistent_frame_of_reference_in_series():
+    first = make_frame(frame_of_reference_uid="1.2.3.100")
+    second = make_frame(
+        sop_instance_uid="1.2.3.1.2", frame_of_reference_uid="1.2.3.200"
+    )
+    with pytest.raises(ValueError):
+        StudyInput(frames=(first, second))
+
+
+@pytest.mark.parametrize("second_reference", [None, "1.2.3.200"])
+def test_shared_frame_of_reference_rejects_unknown_or_different(second_reference):
+    first = make_frame(frame_of_reference_uid="1.2.3.100")
+    second = make_frame(
+        series_uid="1.2.3.2", sop_instance_uid="1.2.3.2.1",
+        frame_of_reference_uid=second_reference,
+    )
+    study = StudyInput(frames=(first, second))
+    with pytest.raises(ValueError):
+        study.require_shared_frame_of_reference("1.2.3.1", "1.2.3.2")
+
+
+def test_shared_frame_of_reference_preserved_after_assignment():
+    first = make_frame(frame_of_reference_uid="1.2.3.100")
+    second = make_frame(
+        series_uid="1.2.3.2", sop_instance_uid="1.2.3.2.1",
+        frame_of_reference_uid="1.2.3.100",
+    )
+    study = StudyInput(frames=(first, second)).with_sequences({
+        "1.2.3.1": "pdfs", "1.2.3.2": "vibe"
+    })
+    assert study.require_shared_frame_of_reference("1.2.3.1", "1.2.3.2") == "1.2.3.100"

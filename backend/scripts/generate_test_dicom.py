@@ -68,6 +68,7 @@ def generate_study():
 
     study_uid = generate_uid()
     series_uid = generate_uid()
+    reference_uid = generate_uid()
 
     for index in range(10):
         instance_uid = generate_uid()
@@ -90,6 +91,7 @@ def generate_study():
         dataset.SOPInstanceUID = instance_uid
         dataset.StudyInstanceUID = study_uid
         dataset.SeriesInstanceUID = series_uid
+        dataset.FrameOfReferenceUID = reference_uid
 
         dataset.PatientName = "Synthetic^Patient"
         dataset.PatientID = "TEST-001"

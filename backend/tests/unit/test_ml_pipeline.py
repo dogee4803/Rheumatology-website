@@ -156,3 +156,10 @@ def test_model_errors(error, expected_code):
     assert result.status == "unavailable"
     assert result.error_code == expected_code
 
+def test_failure_logging_does_not_expose_exception_text(caplog):
+    pipeline = MLPipeline(StubAdapter(error=RuntimeError("synthetic-secret-identifier")))
+    result = pipeline.analyze(make_study())
+    assert result.error_code == "inference_failed"
+    assert "ML analysis unavailable: inference_failed" in caplog.text
+    assert "synthetic-secret-identifier" not in caplog.text
+    assert all(record.exc_info is None for record in caplog.records)

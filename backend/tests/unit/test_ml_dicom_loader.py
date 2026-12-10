@@ -172,3 +172,51 @@ def test_pixel_data_length_mismatch_before_decode(dicom_files, monkeypatch):
     monkeypatch.setattr(pydicom.dataset.Dataset, "pixel_array", property(forbidden_decode))
     with pytest.raises(UnsupportedInputError):
         DicomLoader().load([content])
+
+def test_frame_of_reference_is_preserved(dicom_files):
+    dataset = pydicom.dcmread(BytesIO(dicom_files[0]))
+    study = DicomLoader().load(dicom_files)
+    assert all(
+        frame.frame_of_reference_uid == str(dataset.FrameOfReferenceUID)
+        for frame in study.frames
+    )
+
+
+@pytest.mark.parametrize("attribute,value", [
+    ("PhotometricInterpretation", "MONOCHROME1"),
+    ("BitsStored", 17),
+    ("HighBit", 14),
+    ("PixelRepresentation", 2),
+    ("RescaleSlope", 2),
+    ("RescaleIntercept", 10),
+])
+def test_unverified_metadata_rejected_before_decode(
+    dicom_files, monkeypatch, attribute, value
+):
+    dataset = pydicom.dcmread(BytesIO(dicom_files[0]))
+    if attribute.startswith("Rescale"):
+        dataset.RescaleSlope = 1
+        dataset.RescaleIntercept = 0
+    setattr(dataset, attribute, value)
+    content = serialize(dataset)
+
+    def forbidden_decode(self):
+        pytest.fail("Unsupported metadata reached pixel decoder")
+
+    monkeypatch.setattr(pydicom.dataset.Dataset, "pixel_array", property(forbidden_decode))
+    with pytest.raises(UnsupportedInputError):
+        DicomLoader().load([content])
+
+
+def test_missing_frame_of_reference_rejected(dicom_files):
+    dataset = pydicom.dcmread(BytesIO(dicom_files[0]))
+    del dataset.FrameOfReferenceUID
+    with pytest.raises(UnsupportedInputError):
+        DicomLoader().load([serialize(dataset)])
+
+
+def test_identity_rescaling_accepted(dicom_files):
+    dataset = pydicom.dcmread(BytesIO(dicom_files[0]))
+    dataset.RescaleSlope = 1
+    dataset.RescaleIntercept = 0
+    assert DicomLoader().load([serialize(dataset)]).frame_count == 1
