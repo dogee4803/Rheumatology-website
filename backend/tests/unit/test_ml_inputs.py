@@ -121,3 +121,55 @@ def test_mixed_studies():
     with pytest.raises(ValueError):
         StudyInput(frames=(first, second))
 
+def test_sequence_assignment():
+    first = make_frame()
+
+    second = make_frame(
+        series_uid="1.2.3.2",
+        sop_instance_uid="1.2.3.2.1",
+    )
+
+    study = StudyInput(
+        frames=(first, second)
+    )
+
+    updated = study.with_sequences({
+        "1.2.3.1": "pdfs",
+        "1.2.3.2": "vibe",
+    })
+
+    assert updated.frames[0].sequence == "pdfs"
+    assert updated.frames[1].sequence == "vibe"
+
+    assert study.frames[0].sequence is None
+    assert study.frames[1].sequence is None
+
+
+def test_unknown_series_assignment():
+    study = StudyInput(
+        frames=(make_frame(),)
+    )
+
+    with pytest.raises(ValueError):
+        study.with_sequences({
+            "9.9.9": "pdfs",
+        })
+
+
+def test_invalid_sequence_label():
+    with pytest.raises(ValueError):
+        make_frame(sequence="unknown")
+
+
+def test_inconsistent_series_sequence():
+    first = make_frame(
+        sequence="pdfs"
+    )
+
+    second = make_frame(
+        sop_instance_uid="1.2.3.1.2",
+        sequence="vibe",
+    )
+
+    with pytest.raises(ValueError):
+        StudyInput(frames=(first, second))

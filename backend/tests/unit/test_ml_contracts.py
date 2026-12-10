@@ -17,6 +17,7 @@ def example_result():
             "sha256": "0" * 64,
             "adapter_version": "0.1",
         },
+        "assessed_features": ["bme"],
         "classification": "findings_present",
         "confidence": {
             "value": 0.8,
@@ -89,3 +90,37 @@ def test_unavailable():
     })
 
     assert result.status == "unavailable"
+
+def test_assessed_features():
+    result = adapter.validate_python(
+        example_result()
+    )
+
+    assert result.assessed_features == ["bme"]
+    assert result.schema_version == "0.2"
+
+
+def test_unassessed_finding_rejected():
+    data = example_result()
+    data["findings"][0]["feature"] = "erosion"
+
+    with pytest.raises(ValidationError):
+        adapter.validate_python(data)
+
+
+def test_empty_assessed_features_rejected():
+    data = example_result()
+    data["assessed_features"] = []
+
+    with pytest.raises(ValidationError):
+        adapter.validate_python(data)
+
+
+def test_duplicate_assessed_features_rejected():
+    data = example_result()
+    data["assessed_features"] = ["bme", "bme"]
+
+    with pytest.raises(ValidationError):
+        adapter.validate_python(data)
+
+

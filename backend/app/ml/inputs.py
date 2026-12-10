@@ -1,7 +1,12 @@
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
+from typing import Literal
 
 import numpy as np
+
+
+MRSequence = Literal["pdfs", "vibe"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,8 +25,11 @@ class FrameInput:
     ]
 
     pixel_spacing: tuple[float, float]
+    sequence: MRSequence | None = None
 
     def __post_init__(self):
+        if self.sequence not in (None, "pdfs", "vibe"):
+            raise ValueError("Unsupported MRI sequence")
         if not all((
             self.study_uid,
             self.series_uid,
@@ -107,6 +115,20 @@ class StudyInput:
         if len(instance_uids) != len(self.frames):
             raise ValueError("Duplicate frames")
 
+        # Проверка последовательностей внутри серии
+        series_sequences = {}
+
+        for frame in self.frames:
+            previous = series_sequences.setdefault(
+                frame.series_uid,
+                frame.sequence,
+            )
+
+            if previous != frame.sequence:
+                raise ValueError(
+                    "Inconsistent sequence within series"
+                )
+
     @property
     def study_uid(self) -> str:
         return self.frames[0].study_uid
@@ -122,3 +144,28 @@ class StudyInput:
     def frame_count(self) -> int:
         return len(self.frames)
 
+    def with_sequences(
+        self,
+        assignments: Mapping[str, MRSequence],
+    ) -> "StudyInput":
+
+        known_series = {
+            frame.series_uid
+            for frame in self.frames
+        }
+
+        if set(assignments) - known_series:
+            raise ValueError("Unknown series UID")
+
+        frames = tuple(
+            replace(
+                frame,
+                sequence=assignments.get(
+                    frame.series_uid,
+                    frame.sequence,
+                ),
+            )
+            for frame in self.frames
+        )
+
+        return StudyInput(frames=frames)

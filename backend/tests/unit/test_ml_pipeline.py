@@ -44,6 +44,7 @@ def make_study():
 
 def make_result():
     return {
+        "schema_version": "0.2",
         "status": "completed",
         "model": {
             "name": "test-model",
@@ -51,6 +52,7 @@ def make_result():
             "sha256": "0" * 64,
             "adapter_version": "0.1",
         },
+        "assessed_features": ["bme"],
         "classification": "findings_present",
         "confidence": {
             "value": 0.8,

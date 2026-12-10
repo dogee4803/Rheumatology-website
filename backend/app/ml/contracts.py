@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+Feature = Literal["bme", "erosion"]
 
 class Contract(BaseModel):
     model_config = ConfigDict(
@@ -65,34 +66,58 @@ class FrameMask(Contract):
 
 # Обнаруженная находка
 class Finding(Contract):
-    feature: Literal["bme", "erosion"]
+    feature: Feature
     side: Literal["left", "right"] | None = None
     mask: FrameMask
 
 
 # Успешный анализ
 class CompletedResult(Contract):
-    schema_version: Literal["0.1"] = "0.1"
+    schema_version: Literal["0.2"] = "0.2"
     status: Literal["completed"] = "completed"
 
     model: ModelIdentity
-    classification: Literal["findings_present", "no_findings"]
+
+    assessed_features: list[Feature] = Field(
+        min_length=1
+    )
+
+    classification: Literal[
+        "findings_present",
+        "no_findings",
+    ]
+
     confidence: Confidence
     findings: list[Finding]
 
     @model_validator(mode="after")
     def check_findings(self):
+        assessed = set(self.assessed_features)
+
+        if len(assessed) != len(self.assessed_features):
+            raise ValueError(
+                "Duplicate assessed features"
+            )
+
         if (
             self.classification == "findings_present"
         ) != bool(self.findings):
-            raise ValueError("Classification and findings disagree")
+            raise ValueError(
+                "Classification and findings disagree"
+            )
+
+        for finding in self.findings:
+            if finding.feature not in assessed:
+                raise ValueError(
+                    "Finding was not assessed by the model"
+                )
 
         return self
 
 
 # Анализ недоступен
 class UnavailableResult(Contract):
-    schema_version: Literal["0.1"] = "0.1"
+    schema_version: Literal["0.2"] = "0.2"
     status: Literal["unavailable"] = "unavailable"
 
     model: ModelIdentity | None = None
