@@ -9,15 +9,19 @@ from monai.inferers import SlidingWindowInferer
 from monai.networks.nets import UNet
 
 
-class BMEEngine:
-    """DeepSpA bone marrow edema inference engine."""
+class UNetEngine:
+    """Common inference engine for DeepSpA models."""
 
     def __init__(
         self,
         weights_path: str | Path,
+        out_channels: int,
+        roi_size: tuple[int, int, int],
         device: str = "cpu",
     ):
         self.weights_path = Path(weights_path)
+        self.out_channels = out_channels
+        self.roi_size = roi_size
 
         if not self.weights_path.is_file():
             raise FileNotFoundError(
@@ -26,15 +30,15 @@ class BMEEngine:
 
         self.device = torch.device(device)
 
-        if device == "mps":
+        if self.device.type == "mps":
             if not torch.backends.mps.is_available():
                 raise RuntimeError("MPS is unavailable")
 
-        if device.startswith("cuda"):
+        if self.device.type == "cuda":
             if not torch.cuda.is_available():
                 raise RuntimeError("CUDA is unavailable")
 
-        # Model artifact identification
+        # Artifact identification
         with self.weights_path.open("rb") as file:
             self.sha256 = file_digest(
                 file,
@@ -45,13 +49,12 @@ class BMEEngine:
         self.model = UNet(
             spatial_dims=3,
             in_channels=1,
-            out_channels=2,
+            out_channels=out_channels,
             channels=(64, 128, 256, 512),
             strides=(2, 2, 2),
             num_res_units=3,
         )
 
-        # Load trained parameters
         checkpoint = torch.load(
             self.weights_path,
             map_location="cpu",
@@ -66,9 +69,8 @@ class BMEEngine:
         self.model.to(self.device)
         self.model.eval()
 
-        # Original sliding window configuration
         self.inferer = SlidingWindowInferer(
-            roi_size=(64, 64, 64),
+            roi_size=roi_size,
             sw_batch_size=4,
             overlap=0.375,
         )
@@ -80,16 +82,10 @@ class BMEEngine:
             for parameter in self.model.parameters()
         )
 
-    def predict_scores(
+    def _prepare_input(
         self,
         volume: np.ndarray,
-    ) -> np.ndarray:
-        """
-        Return voxel-level BME scores.
-
-        Expects an already preprocessed 3D volume.
-        Does not perform clinical classification.
-        """
+    ) -> torch.Tensor:
 
         if volume.ndim != 3:
             raise ValueError("Expected a 3D volume")
@@ -111,33 +107,131 @@ class BMEEngine:
             dtype=np.float32,
         )
 
-        # Add batch and channel dimensions
         tensor = torch.from_numpy(volume)
 
-        tensor = tensor.unsqueeze(0).unsqueeze(0)
-        tensor = tensor.to(self.device)
+        return (
+            tensor
+            .unsqueeze(0)
+            .unsqueeze(0)
+            .to(self.device)
+        )
 
-        # Neural network inference
-        with torch.inference_mode():
+    @torch.inference_mode()
+    def _predict_logits(
+        self,
+        volume: np.ndarray,
+    ) -> torch.Tensor:
 
-            logits = self.inferer(
-                tensor,
-                self.model,
-            )
+        tensor = self._prepare_input(volume)
 
-            probabilities = torch.softmax(
-                logits,
-                dim=1,
-            )
+        logits = self.inferer(
+            tensor,
+            self.model,
+        )
 
-            scores = probabilities[0, 1]
+        expected_shape = (
+            1,
+            self.out_channels,
+            *volume.shape,
+        )
 
-            result = scores.cpu().numpy()
-
-        if result.shape != volume.shape:
+        if tuple(logits.shape) != expected_shape:
             raise RuntimeError("Unexpected output shape")
 
-        if not np.isfinite(result).all():
+        if not torch.isfinite(logits).all().item():
             raise RuntimeError("Invalid model output")
 
-        return result
+        return logits
+
+
+class BMEEngine(UNetEngine):
+    """Bone marrow edema score prediction."""
+
+    def __init__(
+        self,
+        weights_path: str | Path,
+        device: str = "cpu",
+    ):
+        super().__init__(
+            weights_path=weights_path,
+            out_channels=2,
+            roi_size=(64, 64, 64),
+            device=device,
+        )
+
+    @torch.inference_mode()
+    def predict_scores(
+        self,
+        volume: np.ndarray,
+    ) -> np.ndarray:
+
+        logits = self._predict_logits(volume)
+
+        probabilities = torch.softmax(
+            logits,
+            dim=1,
+        )
+
+        scores = probabilities[0, 1]
+
+        return scores.cpu().numpy()
+
+
+class BoneEngine(UNetEngine):
+    """Common bone segmentation implementation."""
+
+    @torch.inference_mode()
+    def predict_labels(
+        self,
+        volume: np.ndarray,
+    ) -> np.ndarray:
+
+        logits = self._predict_logits(volume)
+
+        # Match the original bundle postprocessing:
+        # float16 conversion followed by argmax.
+        logits = logits.to(torch.float16)
+
+        labels = torch.argmax(
+            logits,
+            dim=1,
+        )[0]
+
+        return (
+            labels
+            .to(torch.uint8)
+            .cpu()
+            .numpy()
+        )
+
+
+class PDFSEngine(BoneEngine):
+    """Bone segmentation for PDFS MRI."""
+
+    def __init__(
+        self,
+        weights_path: str | Path,
+        device: str = "cpu",
+    ):
+        super().__init__(
+            weights_path=weights_path,
+            out_channels=2,
+            roi_size=(96, 96, 96),
+            device=device,
+        )
+
+
+class VIBEEngine(BoneEngine):
+    """Bone segmentation for VIBE MRI."""
+
+    def __init__(
+        self,
+        weights_path: str | Path,
+        device: str = "cpu",
+    ):
+        super().__init__(
+            weights_path=weights_path,
+            out_channels=7,
+            roi_size=(96, 96, 96),
+            device=device,
+        )
